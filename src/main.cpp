@@ -1,4 +1,4 @@
-// elt73a - Lab 06 (T3): DHT22 + SSD1306 + MQTT
+// elt73a - Lab 06 (T4): DHT22 + SSD1306 + MQTT nos dois sentidos
 #include <Arduino.h>
 #include <WiFi.h>
 #include <PubSubClient.h>
@@ -23,8 +23,10 @@ const char *MQTT_HOST  = "broker.hivemq.com";
 const uint16_t MQTT_PORTA = 1883;
 
 #define BASE "elt73a/lab06/grupo-" GRUPO
-const char *TOPICO_DADOS  = BASE "/dht";
-const char *TOPICO_STATUS = BASE "/status";
+const char *TOPICO_DADOS     = BASE "/dht";
+const char *TOPICO_STATUS    = BASE "/status";
+const char *TOPICO_OLED      = BASE "/oled";
+const char *TOPICO_INTERVALO = BASE "/cmd/intervalo";
 
 DHT dht(DHT_PIN, DHT_TIPO);
 Adafruit_SSD1306 oled(OLED_W, OLED_H, &Wire, -1);
@@ -87,6 +89,40 @@ void desenharTela() {
   oled.display();
 }
 
+void publicarTelaTexto() {
+  char t[8] = "--.-", h[8] = "--.-";
+  if (!isnan(ultimaT)) snprintf(t, sizeof(t), "%.1f", ultimaT);
+  if (!isnan(ultimaH)) snprintf(h, sizeof(h), "%.1f", ultimaH);
+  char payload[200];
+  snprintf(payload, sizeof(payload),
+           "{\"linhas\":[\"LAB06 grupo %s\",\"T: %s C\",\"UR: %s %%\","
+           "\"seq %lu | %.0f s\",\"WiFi %s | MQTT %s\"]}",
+           GRUPO, t, h, (unsigned long)seq, intervaloS,
+           WiFi.status() == WL_CONNECTED ? "ok" : "--", mqtt.connected() ? "ok" : "--");
+  mqtt.publish(TOPICO_OLED, payload);
+}
+
+void aoReceberMensagem(char *topico, byte *payload, unsigned int tam) {
+  char txt[16];
+  size_t n = tam < sizeof(txt) - 1 ? tam : sizeof(txt) - 1;
+  memcpy(txt, payload, n);
+  txt[n] = '\0';
+  Serial.printf("[CMD] %s <- '%s'\r\n", topico, txt);
+
+  if (strcmp(topico, TOPICO_INTERVALO) == 0) {
+    float v = atof(txt);
+    if (v < 2.0 || v > 60.0) {
+      Serial.println("[CMD] intervalo fora de 2..60 s - ignorado");
+      return;
+    }
+    intervaloS = v;
+    temporizador.detach();
+    temporizador.attach(intervaloS, aoEstourarTemporizador);
+    Serial.printf("[CMD] novo intervalo: %.1f s\r\n", intervaloS);
+    telaSuja = true;
+  }
+}
+
 void conectarWiFi() {
   Serial.printf("[WiFi] conectando a %s", WIFI_SSID);
   WiFi.mode(WIFI_STA);
@@ -104,6 +140,7 @@ void conectarMQTT() {
     if (mqtt.connect(clientId, TOPICO_STATUS, 1, true, "offline")) {
       Serial.println("ok");
       mqtt.publish(TOPICO_STATUS, "online", true);
+      mqtt.subscribe(TOPICO_INTERVALO);
       telaSuja = true;
     } else {
       Serial.printf("falhou (rc=%d), nova tentativa em 2 s\r\n", mqtt.state());
@@ -134,7 +171,7 @@ void lerEPublicar() {
 void setup() {
   Serial.begin(115200);
   delay(200);
-  Serial.println("\r\n=== Lab 06 - T3: DHT22 + SSD1306 ===");
+  Serial.println("\r\n=== Lab 06 - T4: DHT22 + SSD1306 + MQTT ===");
   dht.begin();
 
   Wire.begin(OLED_SDA, OLED_SCL);
@@ -150,6 +187,7 @@ void setup() {
   conectarWiFi();
   mqtt.setServer(MQTT_HOST, MQTT_PORTA);
   mqtt.setKeepAlive(60);
+  mqtt.setCallback(aoReceberMensagem);
   conectarMQTT();
 
   temporizador.attach(intervaloS, aoEstourarTemporizador);
@@ -168,5 +206,6 @@ void loop() {
   if (telaSuja) {
     telaSuja = false;
     desenharTela();
+    publicarTelaTexto();
   }
 }

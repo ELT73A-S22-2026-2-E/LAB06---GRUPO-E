@@ -1,0 +1,28 @@
+elt73a/lab06/grupo-e/status offline
+elt73a/lab06/grupo-e/status online
+elt73a/lab06/grupo-e/oled {"linhas":["LAB06 grupo e","T: --.- C","UR: --.- %","seq 0 | 5 s","WiFi ok | MQTT ok"]}
+elt73a/lab06/grupo-e/dht {"grupo":"e","seq":1,"t":24.5,"h":55.0,"uptime_ms":9596,"intervalo_s":5.0}
+elt73a/lab06/grupo-e/oled {"linhas":["LAB06 grupo e","T: 24.5 C","UR: 55.0 %","seq 1 | 5 s","WiFi ok | MQTT ok"]}
+elt73a/lab06/grupo-e/dht {"grupo":"e","seq":2,"t":24.5,"h":55.0,"uptime_ms":14596,"intervalo_s":5.0}
+elt73a/lab06/grupo-e/oled {"linhas":["LAB06 grupo e","T: 24.5 C","UR: 55.0 %","seq 2 | 5 s","WiFi ok | MQTT ok"]}
+elt73a/lab06/grupo-e/dht {"grupo":"e","seq":3,"t":24.5,"h":55.0,"uptime_ms":19596,"intervalo_s":5.0}
+elt73a/lab06/grupo-e/oled {"linhas":["LAB06 grupo e","T: 24.5 C","UR: 55.0 %","seq 3 | 5 s","WiFi ok | MQTT ok"]}
+elt73a/lab06/grupo-e/dht {"grupo":"e","seq":4,"t":24.5,"h":55.0,"uptime_ms":24596,"intervalo_s":5.0}
+elt73a/lab06/grupo-e/oled {"linhas":["LAB06 grupo e","T: 24.5 C","UR: 55.0 %","seq 4 | 5 s","WiFi ok | MQTT ok"]}
+elt73a/lab06/grupo-e/dht {"grupo":"e","seq":5,"t":24.5,"h":55.0,"uptime_ms":29596,"intervalo_s":5.0}
+elt73a/lab06/grupo-e/oled {"linhas":["LAB06 grupo e","T: 24.5 C","UR: 55.0 %","seq 5 | 5 s","WiFi ok | MQTT ok"]}
+elt73a/lab06/grupo-e/dht {"grupo":"e","seq":6,"t":24.5,"h":55.0,"uptime_ms":34596,"intervalo_s":5.0}
+elt73a/lab06/grupo-e/oled {"linhas":["LAB06 grupo e","T: 24.5 C","UR: 55.0 %","seq 6 | 5 s","WiFi ok | MQTT ok"]}
+elt73a/lab06/grupo-e/dht {"grupo":"e","seq":7,"t":24.5,"h":55.0,"uptime_ms":39596,"intervalo_s":5.0}
+elt73a/lab06/grupo-e/oled {"linhas":["LAB06 grupo e","T: 24.5 C","UR: 55.0 %","seq 7 | 5 s","WiFi ok | MQTT ok"]}
+elt73a/lab06/grupo-e/dht {"grupo":"e","seq":8,"t":24.5,"h":55.0,"uptime_ms":44596,"intervalo_s":5.0}
+elt73a/lab06/grupo-e/oled {"linhas":["LAB06 grupo e","T: 24.5 C","UR: 55.0 %","seq 8 | 5 s","WiFi ok | MQTT ok"]}
+elt73a/lab06/grupo-e/dht {"grupo":"e","seq":9,"t":24.5,"h":55.0,"uptime_ms":49596,"intervalo_s":5.0}
+elt73a/lab06/grupo-e/oled {"linhas":["LAB06 grupo e","T: 24.5 C","UR: 55.0 %","seq 9 | 5 s","WiFi ok | MQTT ok"]}
+elt73a/lab06/grupo-e/cmd/intervalo 10
+elt73a/lab06/grupo-e/oled {"linhas":["LAB06 grupo e","T: 24.5 C","UR: 55.0 %","seq 9 | 10 s","WiFi ok | MQTT ok"]}
+elt73a/lab06/grupo-e/cmd/intervalo 1
+elt73a/lab06/grupo-e/status offline
+elt73a/lab06/grupo-e/status online
+elt73a/lab06/grupo-e/oled {"linhas":["LAB06 grupo e","T: 24.5 C","UR: 55.0 %","seq 9 | 10 s","WiFi ok | MQTT ok"]}
+elt73a/lab06/grupo-e/status offline
