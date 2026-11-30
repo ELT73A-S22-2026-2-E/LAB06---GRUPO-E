@@ -1,0 +1,23 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1156
+load:0x40078000,len:11456
+ho 0 tail 12 room 4
+load:0x40080400,len:2972
+entry 0x400805dc
+
+=== Lab 06 - T3: DHT22 + SSD1306 ===
+[WiFi] conectando a Wokwi-GUEST.
+[WiFi] conectado, IP 10.13.37.2
+[MQTT] conectando a broker.hivemq.com como lab06-e-1001FE50 ... ok
+[PUB] ok elt73a/lab06/grupo-e/dht -> {"grupo":"e","seq":1,"t":24.5,"h":55.0,"uptime_ms":7343,"intervalo_s":5.0}
+[PUB] ok elt73a/lab06/grupo-e/dht -> {"grupo":"e","seq":2,"t":24.5,"h":55.0,"uptime_ms":12343,"intervalo_s":5.0}
+[PUB] ok elt73a/lab06/grupo-e/dht -> {"grupo":"e","seq":3,"t":24.5,"h":55.0,"uptime_ms":17343,"intervalo_s":5.0}
+[PUB] ok elt73a/lab06/grupo-e/dht -> {"grupo":"e","seq":4,"t":24.5,"h":55.0,"uptime_ms":22344,"intervalo_s":5.0}
+[PUB] ok elt73a/lab06/grupo-e/dht -> {"grupo":"e","seq":5,"t":24.5,"h":55.0,"uptime_ms":27344,"intervalo_s":5.0}
+[PUB] ok elt73a/lab06/grupo-e/dht -> {"grupo":"e","seq":6,"t":24.5,"h":55.0,"uptime_ms":32343,"intervalo_s":5.0}
+[PUB] ok elt73a/lab06/grupo-e/dht -> {"grupo":"e","seq":7,"t":24.5,"h":55.0,"uptime_ms":37343,"intervalo_s":5.0}
