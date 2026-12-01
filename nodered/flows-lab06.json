@@ -1,0 +1,368 @@
+[
+    {
+        "id": "d83398adb936d870",
+        "type": "tab",
+        "label": "Laboratório 6",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "cc6f839b7b5b6a83",
+        "type": "mqtt in",
+        "z": "d83398adb936d870",
+        "name": "oled-texto",
+        "topic": "elt73a/lab06/grupo-e/oled",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "e8254a137b264b81",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 220,
+        "y": 180,
+        "wires": [
+            [
+                "6ab71b4d4353057c"
+            ]
+        ]
+    },
+    {
+        "id": "6ab71b4d4353057c",
+        "type": "ui-template",
+        "z": "d83398adb936d870",
+        "group": "4ac6234a4830c0a5",
+        "page": "",
+        "ui": "",
+        "name": "oled em texto",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n  <div class=\"oled-txt\">\n    <div v-for=\"(l, i) in linhas\" :key=\"i\">{{ l }}</div>\n  </div>\n</template>\n\n<script>\n  export default {\n    computed: {\n      linhas() {\n        return this.msg?.payload?.linhas ?? [\"(aguardando o ESP32...)\"];\n      },\n    },\n  };\n</script>\n\n<style scoped>\n  .oled-txt {\n    background: #000;\n    color: #dff3ff;\n    font-family: \"Courier New\", monospace;\n    font-size: 14px;\n    line-height: 1.35;\n    padding: 10px 12px;\n    border-radius: 6px;\n    border: 6px solid #1c1c1c;\n    white-space: pre;\n  }\n</style>",
+        "noerr": 0,
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 420,
+        "y": 180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "65616164c96445e5",
+        "type": "mqtt in",
+        "z": "d83398adb936d870",
+        "name": "status",
+        "topic": "elt73a/lab06/grupo-e/status",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "e8254a137b264b81",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 240,
+        "wires": [
+            [
+                "ae44739c4343ae54"
+            ]
+        ]
+    },
+    {
+        "id": "ae44739c4343ae54",
+        "type": "ui-text",
+        "z": "d83398adb936d870",
+        "group": "43d9bc7de3ea3b56",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "ESP32",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 420,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "cf1b309f98426f19",
+        "type": "mqtt in",
+        "z": "d83398adb936d870",
+        "name": "leituras",
+        "topic": "elt73a/lab06/grupo-e/dht",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "e8254a137b264b81",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 250,
+        "y": 300,
+        "wires": [
+            [
+                "5a9a4837628e05c6"
+            ]
+        ]
+    },
+    {
+        "id": "5a9a4837628e05c6",
+        "type": "change",
+        "z": "d83398adb936d870",
+        "name": "payload = intervalo_s",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.intervalo_s",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 460,
+        "y": 300,
+        "wires": [
+            [
+                "b038473680f4fde9"
+            ]
+        ]
+    },
+    {
+        "id": "b038473680f4fde9",
+        "type": "rbe",
+        "z": "d83398adb936d870",
+        "name": "só se mudou",
+        "func": "rbe",
+        "gap": "",
+        "start": "",
+        "inout": "out",
+        "septopics": true,
+        "property": "payload",
+        "topi": "topic",
+        "x": 490,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e70743c2bf32f9e0",
+        "type": "ui-slider",
+        "z": "d83398adb936d870",
+        "group": "43d9bc7de3ea3b56",
+        "name": "",
+        "label": "Intervalo de leitura (s)",
+        "tooltip": "",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "outs": "end",
+        "topic": "elt73a/lab06/grupo-e/cmd/intervalo",
+        "topicType": "msg",
+        "thumbLabel": "true",
+        "showTicks": "always",
+        "min": "2",
+        "max": "60",
+        "step": 1,
+        "className": "",
+        "iconPrepend": "",
+        "iconAppend": "",
+        "color": "",
+        "colorTrack": "",
+        "colorThumb": "",
+        "showTextField": false,
+        "x": 280,
+        "y": 360,
+        "wires": [
+            [
+                "b038473680f4fde9",
+                "74f3cef576c8bdd8"
+            ]
+        ]
+    },
+    {
+        "id": "74f3cef576c8bdd8",
+        "type": "mqtt out",
+        "z": "d83398adb936d870",
+        "name": "comando intervalo",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "e8254a137b264b81",
+        "x": 330,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "e8254a137b264b81",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "broker.hivemq.com",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "4ac6234a4830c0a5",
+        "type": "ui-group",
+        "name": "Tela OLED (SSD1306)",
+        "page": "105ff398a5831038",
+        "width": 6,
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "43d9bc7de3ea3b56",
+        "type": "ui-group",
+        "name": "ESP32",
+        "page": "105ff398a5831038",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "105ff398a5831038",
+        "type": "ui-page",
+        "name": "lab 06",
+        "ui": "4924bb926e717536",
+        "path": "/lab 06",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "db1d12432b78a4a3",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "4924bb926e717536",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "db1d12432b78a4a3",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "8b054e6843f97161",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.37.0"
+        }
+    }
+]
