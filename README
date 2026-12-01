@@ -1,0 +1,78 @@
+
+
+ELT73A - Sistemas Microcontrolados (S22 - 2026/2)
+
+ESP32 (simulado no Wokwi) com DHT22 e display OLED SSD1306. O MQTT funciona nos dois sentidos: o ESP32 publica leituras, a tela em texto e o framebuffer; o Node-RED devolve comandos, como o intervalo de leitura, e mostra a tela do OLED em um dashboard.
+
+**Integrantes:** [PREENCHER: nomes do grupo]
+
+## Tópicos MQTT
+
+Base: `elt73a/lab06/grupo-e/`
+
+| Tópico | Sentido | Conteúdo |
+|---|---|---|
+| `dht` | ESP32 -> broker | JSON com grupo, seq, t, h, uptime_ms, intervalo_s |
+| `status` | ESP32 -> broker | `online` / `offline` (retido, LWT) |
+| `oled` | ESP32 -> broker | JSON com as linhas da tela em texto (T4) |
+| `oled/fb` | ESP32 -> broker | 1024 bytes do framebuffer em base64, 1368 caracteres (T6) |
+| `cmd/intervalo` | broker -> ESP32 | segundos, de 2 a 60 |
+
+## Tarefas entregues
+
+| Tarefa | Descrição | Arquivos principais |
+|---|---|---|
+| T1 | Stack Docker rodando | `docker/` |
+| T2 | Circuito e dependências do SSD1306 | `diagram.json`, `platformio.ini` |
+| T3 | Tela local no OLED (`telaSuja`) | `src/main.cpp`, `evidencias/t3-*` |
+| T4 | MQTT nos dois sentidos | `src/main.cpp`, `evidencias/t4-mqtt.txt` |
+| T5 | Node-RED: réplica em texto e slider | `nodered/flows-lab06.json`, `evidencias/t5-dashboard.png` |
+| T6 | Framebuffer pixel a pixel | `src/main.cpp`, `nodered/flows-lab06.json`, `evidencias/t6-*` |
+
+## Previsões
+
+### P1 - Por que `desenharTela()` não pode ficar no callback do temporizador, nem rodar em toda volta do `loop()`?
+
+**Previsão:**
+
+- **Custo de um `display()`:** são 1024 bytes a 400 kHz, com cerca de 9 bits por byte no I2C (8 de dados + 1 de ACK). Isso dá 1024 x 9 = 9216 bits, e 9216 / 400000 = **cerca de 23 ms**, no mínimo, sem contar o overhead dos bytes de comando e endereço.
+- **No callback do Ticker:** o callback deve ser curto e só marcar uma flag. Desenhar ali ocupa a tarefa de timers do ESP32 por dezenas de milissegundos e atrasa outros temporizadores. Além disso, o `Wire` e o `Serial` seriam usados fora do contexto do `loop()`, que também usa o I2C, o que pode corromper a transação ou travar. Por isso o callback só faz `leituraPendente = true`, e o `loop()` faz o trabalho pesado.
+- **Em toda volta do `loop()`, sem `telaSuja`:** cada volta gastaria cerca de 23 ms só no display, mesmo com a imagem igual à anterior. O `mqtt.loop()` seria chamado com muito menos frequência e ficaria atrasado para processar mensagens recebidas e enviar o PINGREQ do keepalive. Com o broker público, isso pode derrubar a conexão e provocar reconexões. Com a flag, o display só é enviado quando algo mudou (nova leitura, novo intervalo, mudança de Wi-Fi/MQTT).
+
+**Observado:** [PREENCHER: por exemplo, se o `loop()` ficou mais lento ou se a conexão MQTT caiu num teste sem a flag. Se não testaram, escrevam "não testado, previsão baseada nos cálculos acima".]
+
+### P2 - E se o comando fosse publicado com retain (`mosquitto_pub -r`)?
+
+**Previsão:**
+
+- O broker guarda o último valor e o entrega a todo cliente que assina o tópico. Quando o ESP32 reinicia e executa `mqtt.subscribe(TOPICO_INTERVALO)`, ele recebe imediatamente o último intervalo configurado e volta a operar com ele, sem precisar de um novo comando.
+- **É bom para configuração:** o ajuste sobrevive a reboots e a quedas de energia, e quem reinicia já nasce "configurado".
+- **É ruim se o valor retido for inválido** (como `1`): ele seria reenviado a cada reconexão e o firmware o ignoraria toda vez (`intervalo fora de 2..60 s`), mantendo o padrão de 5 s. O dado ruim fica "preso" no broker, e o broker é público, então qualquer pessoa pode publicar um valor retido no tópico do grupo. A validação no firmware é essencial.
+- Para apagar a mensagem retida: `mosquitto_pub -h broker.hivemq.com -t "elt73a/lab06/grupo-e/cmd/intervalo" -r -n`.
+
+**Observado:** [PREENCHER ou escrever "não testado".]
+
+### P3 - Texto x framebuffer: custo no broker, consulta e fidelidade
+
+**Previsão:**
+
+| | `.../oled` (texto) | `.../oled/fb` (framebuffer) |
+|---|---|---|
+| Tamanho por atualização | cerca de 100 bytes (JSON com 5 linhas) | **1368 bytes** (1024 bytes em base64: 4 caracteres para cada 3 bytes) |
+| Relação | 1x | cerca de 13x maior |
+| Guardar num banco e consultar com SQL | **Sim**: é texto estruturado, fácil de gravar e filtrar (por exemplo, "todas as telas com T acima de 30") | Não é prático: é um blob binário, sem significado consultável |
+| Fidelidade ao display | Baixa: não tem o símbolo de grau, a barra de umidade, os indicadores [W] [M] nem a fonte grande | **Total**: são exatamente os pixels enviados ao SSD1306 |
+
+- **Sem `setBufferSize()`:** o buffer padrão do PubSubClient tem 256 bytes, menor que o necessário (cabeçalho + tópico + 1368 de payload). O `mqtt.publish()` retorna `false` e a mensagem é descartada localmente, sem ser enviada.
+- **Onde apareceria:** no **serial**, com `[FB] publish falhou: aumente mqtt.setBufferSize()`. No broker e no dashboard não apareceria erro nenhum: a mensagem simplesmente nunca chegaria, e o canvas ficaria vazio.
+
+**Observado:** [PREENCHER: tamanho medido. O `evidencias/t6-fb.txt` registra 1369 bytes = 1368 caracteres base64 + a quebra de linha do `mosquitto_sub`, o que confirma o cálculo.]
+
+
+- [PREENCHER: dificuldades encontradas e como foram resolvidas]
+- [PREENCHER: o que o grupo aprendeu sobre framebuffer e MQTT bidirecional]
+
+1. Subir o stack Docker do grupo (`docker compose up -d --build`, em `docker/lab06-e`).
+2. Abrir o projeto no VS Code (perfil ESP32IO), compilar com `pio run` e iniciar a simulação no Wokwi.
+3. Abrir o dashboard em `http://localhost:1880/dashboard/lab06`.
+4. Mover o slider de intervalo ou publicar em `elt73a/lab06/grupo-e/cmd/intervalo`.
