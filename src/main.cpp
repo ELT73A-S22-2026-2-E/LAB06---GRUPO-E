@@ -1,4 +1,4 @@
-// elt73a - Lab 06 (T4): DHT22 + SSD1306 + MQTT nos dois sentidos
+// elt73a - Lab 06 (T6): DHT22 + SSD1306 + MQTT + framebuffer
 #include <Arduino.h>
 #include <WiFi.h>
 #include <PubSubClient.h>
@@ -7,6 +7,7 @@
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+#include "mbedtls/base64.h"
 
 #define GRUPO     "e"
 #define DHT_PIN   15
@@ -26,6 +27,7 @@ const uint16_t MQTT_PORTA = 1883;
 const char *TOPICO_DADOS     = BASE "/dht";
 const char *TOPICO_STATUS    = BASE "/status";
 const char *TOPICO_OLED      = BASE "/oled";
+const char *TOPICO_OLED_FB   = BASE "/oled/fb";
 const char *TOPICO_INTERVALO = BASE "/cmd/intervalo";
 
 DHT dht(DHT_PIN, DHT_TIPO);
@@ -102,6 +104,14 @@ void publicarTelaTexto() {
   mqtt.publish(TOPICO_OLED, payload);
 }
 
+void publicarFramebuffer() {
+  static unsigned char b64[1400];
+  size_t n = 0;
+  mbedtls_base64_encode(b64, sizeof(b64), &n, oled.getBuffer(), OLED_W * OLED_H / 8);
+  if (!mqtt.publish(TOPICO_OLED_FB, b64, n, false))
+    Serial.println("[FB] publish falhou: aumente mqtt.setBufferSize()");
+}
+
 void aoReceberMensagem(char *topico, byte *payload, unsigned int tam) {
   char txt[16];
   size_t n = tam < sizeof(txt) - 1 ? tam : sizeof(txt) - 1;
@@ -171,7 +181,7 @@ void lerEPublicar() {
 void setup() {
   Serial.begin(115200);
   delay(200);
-  Serial.println("\r\n=== Lab 06 - T4: DHT22 + SSD1306 + MQTT ===");
+  Serial.println("\r\n=== Lab 06 - T6: framebuffer ===");
   dht.begin();
 
   Wire.begin(OLED_SDA, OLED_SCL);
@@ -187,6 +197,7 @@ void setup() {
   conectarWiFi();
   mqtt.setServer(MQTT_HOST, MQTT_PORTA);
   mqtt.setKeepAlive(60);
+  mqtt.setBufferSize(1600);
   mqtt.setCallback(aoReceberMensagem);
   conectarMQTT();
 
@@ -207,5 +218,6 @@ void loop() {
     telaSuja = false;
     desenharTela();
     publicarTelaTexto();
+    publicarFramebuffer();
   }
 }
